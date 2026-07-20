@@ -2,19 +2,19 @@
 
 Real-time lane line marking detection and YOLOv8 object perception for autonomous driving.
 
-An end-to-end autonomous vehicle perception pipeline combining classical computer vision (Canny edge detection & Hough line transforms) with deep learning object detection (YOLOv8). Served through a Flask application with live webcam streaming and batch video processing.
+An end-to-end autonomous vehicle perception pipeline combining classical computer vision (Canny edge detection & Hough line transforms) with deep learning object detection (**YOLOv8**). Served through a high-performance Flask web application with live webcam streaming and asynchronous background video processing.
 
 [![Source Code](https://img.shields.io/badge/💻%20Source%20Code-github.com%2Ftarun05--design%2FLane--Object--Detection-46E3B7?style=for-the-badge&logo=github&logoColor=black)](https://github.com/tarun05-design/Lane-Object-Detection)
 
-![python](https://img.shields.io/badge/python-3.10+-blue?style=flat) ![pytorch](https://img.shields.io/badge/pytorch-2.3+-red?style=flat) ![yolov8](https://img.shields.io/badge/model-yolov8-cyan?style=flat) ![opencv](https://img.shields.io/badge/cv-opencv-purple?style=flat) ![docker](https://img.shields.io/badge/docker-containerized-blue?style=flat) ![license](https://img.shields.io/badge/license-MIT-green?style=flat)
+![python](https://img.shields.io/badge/python-3.10+-blue?style=flat&logo=python) ![pytorch](https://img.shields.io/badge/pytorch-2.3+-red?style=flat&logo=pytorch) ![yolov8](https://img.shields.io/badge/model-yolov8-cyan?style=flat) ![opencv](https://img.shields.io/badge/cv-opencv-purple?style=flat&logo=opencv) ![docker](https://img.shields.io/badge/docker-containerized-blue?style=flat&logo=docker) ![license](https://img.shields.io/badge/license-MIT-green?style=flat)
 
 ---
 
 ## ⚡ Technical Highlights & Benchmarks
 
-- **Hybrid Pipeline Integration**: Merges classical geometry-based lane detection with deep learning object classification into a unified frame-by-frame rendering loop.
-- **High Throughput Processing (30+ FPS)**: Reaches **50–100+ FPS** on NVIDIA CUDA GPUs (via FP16 half-precision inference) and **15–30 FPS** on standard multi-core CPUs.
-- **Non-Blocking Threaded Capture**: Multi-threaded video reader prevents frame drop bottlenecks during camera feed acquisition and file decoding.
+- **Hybrid Perception Pipeline**: Merges classical geometry-based lane detection with deep learning object classification into a unified frame-by-frame rendering loop.
+- **High Throughput Processing (30+ FPS)**: Reaches **50–100+ FPS** on NVIDIA CUDA GPUs (via FP16 half-precision inference) and **15–30 FPS** on multi-core CPUs.
+- **Non-Blocking Threaded Capture**: Multi-threaded video reader prevents frame-drop bottlenecks during camera feed acquisition and file decoding.
 - **Microservice API Architecture**: RESTful endpoints (`/upload`, `/status/<job_id>`, `/video_feed`, `/health`) for easy deployment into distributed robotics systems or edge nodes.
 
 ---
@@ -83,14 +83,19 @@ Lane-Object-Detection/
 ## 🚀 Quick Start & Local Setup
 
 ### 1. Clone Repository & Environment
+
 ```bash
 git clone https://github.com/tarun05-design/Lane-Object-Detection.git
 cd Lane-Object-Detection
 
 # Create virtual environment
 python3 -m venv venv
-source venv/bin/activate       # macOS / Linux
-venv\Scripts\activate          # Windows
+
+# Activate virtual environment
+# On macOS / Linux:
+source venv/bin/activate
+# On Windows:
+venv\Scripts\activate
 ```
 
 ### 2. Install PyTorch & Dependencies
@@ -107,10 +112,23 @@ pip install -r requirements.txt
 ```
 
 ### 3. Launch Flask Server
+
 ```bash
 python app.py
 ```
-Open **http://localhost:5000** in your browser.
+Open **`http://localhost:5000`** in your browser.
+
+---
+
+## 📡 REST API Reference
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `GET /` | `GET` | Dashboard Web Interface (Upload & Webcam feed) |
+| `POST /upload` | `POST` | Upload driving video file (`.mp4`, `.avi`, `.mov`) for asynchronous processing |
+| `GET /status/<job_id>` | `GET` | Poll processing progress and status of background video jobs |
+| `GET /video_feed` | `GET` | Live MJPEG stream endpoint for real-time webcam lane & object detection |
+| `GET /health` | `GET` | Health check endpoint returning model readiness and device (CPU/CUDA) |
 
 ---
 
@@ -134,3 +152,9 @@ docker compose --profile gpu up --build perception-gpu
 - 🌐 Portfolio: [tarun-portfolio.vercel.app](https://tarun-portfolio.vercel.app)
 - 🐙 GitHub: [@tarun05-design](https://github.com/tarun05-design)
 - 📧 Email: [tarunparthasarathy65@gmail.com](mailto:tarunparthasarathy65@gmail.com)
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
