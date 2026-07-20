@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.git/
+.gitignore
+uploads/*
+output/*
+!uploads/.gitkeep
+!output/.gitkeep
+*.md
+.env
+.DS_Store
+.idea/
+.vscode/

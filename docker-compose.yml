@@ -1,0 +1,44 @@
+services:
+  # Default CPU service — works on any cloud VM with no GPU.
+  perception-cpu:
+    build:
+      context: .
+      args:
+        BASE_IMAGE: python:3.10-slim
+    image: lane-object-detection:cpu
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./output:/app/output
+    environment:
+      - DETECTION_DEVICE=cpu
+      - PROCESS_WIDTH=640
+    restart: unless-stopped
+
+  # GPU service — requires the NVIDIA Container Toolkit on the host
+  # (https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/).
+  # Run with:  docker compose --profile gpu up perception-gpu
+  perception-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      args:
+        BASE_IMAGE: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+    image: lane-object-detection:gpu
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./output:/app/output
+    environment:
+      - DETECTION_DEVICE=cuda
+      - PROCESS_WIDTH=640
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped

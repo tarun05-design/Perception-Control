@@ -1,0 +1,22 @@
+# --- Web framework -----------------------------------------------------
+Flask>=3.0.3
+Werkzeug>=3.0.3
+gunicorn>=22.0.0
+
+# --- Computer vision / numerics -----------------------------------------
+opencv-python-headless>=4.10.0
+numpy>=2.0
+
+# --- Deep learning (object detection) ------------------------------------
+# NOTE: this pulls the CPU build of torch by default on most platforms.
+# For GPU/CUDA acceleration, install the matching CUDA build FIRST from
+# https://pytorch.org/get-started/locally/ before installing this file, e.g.:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# then run `pip install -r requirements.txt` — pip will detect torch is
+# already satisfied and skip reinstalling the CPU wheel.
+torch>=2.3
+torchvision>=0.18
+ultralytics>=8.2
+
+# --- Misc -----------------------------------------------------------------
+python-dotenv>=1.0.1

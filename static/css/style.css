@@ -1,0 +1,453 @@
+/* ==========================================================================
+   Perception Console — visual identity
+   Palette:  #0a0e13 (void)   #10161d (panel)   #1c2733 (line/border)
+             #00e5ff (telemetry cyan — lane signal)
+             #ffb020 (amber — active/CTA, dashboard-warning heritage)
+             #6f7d8c (muted text)   #eef3f7 (bright text)
+   Type:     Space Grotesk (display / UI) + JetBrains Mono (data / readouts)
+   Signature: radar-sweep brand mark + horizontal scanline drifting down
+              the page, evoking a night-driving HUD rather than a generic
+              admin dashboard.
+   ========================================================================== */
+
+:root {
+  --void: #0a0e13;
+  --panel: #10161d;
+  --panel-raised: #141b23;
+  --line: #1e2933;
+  --cyan: #00e5ff;
+  --amber: #ffb020;
+  --green: #3ee08a;
+  --text: #eef3f7;
+  --muted: #6f7d8c;
+  --danger: #ff5470;
+  --radius: 3px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Space Grotesk', -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+body {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 42px 42px;
+  background-attachment: fixed;
+  background-color: var(--void);
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  /* vignette so the grid fades toward the edges instead of tiling flatly */
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, var(--void) 92%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.scanline {
+  position: fixed;
+  left: 0; right: 0;
+  height: 120px;
+  top: -120px;
+  background: linear-gradient(180deg, transparent, rgba(0,229,255,0.045), transparent);
+  animation: scan 9s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes scan {
+  0%   { top: -120px; }
+  100% { top: 100vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline { animation: none; display: none; }
+}
+
+/* ---------------------------------------------------------------- topbar */
+
+.topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.brand-mark {
+  font-size: 26px;
+  color: var(--cyan);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; text-shadow: 0 0 8px rgba(0,229,255,0.6); }
+  50%      { opacity: 0.55; text-shadow: 0 0 2px rgba(0,229,255,0.2); }
+}
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+
+.brand-title {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+}
+
+.brand-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.topbar-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+}
+.dot.gpu { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.dot.cpu { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+/* ------------------------------------------------------------------ layout */
+
+.layout {
+  position: relative;
+  z-index: 2;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 40px 60px;
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  grid-template-rows: auto auto;
+  gap: 20px 28px;
+}
+
+.mode-select {
+  grid-column: 1 / 2;
+  display: flex;
+  gap: 10px;
+}
+
+.mode-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 13px 18px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease;
+}
+
+.mode-btn:hover { color: var(--text); border-color: #2b3946; }
+
+.mode-btn.active {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px rgba(0,229,255,0.25);
+}
+
+.mode-index {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+.mode-btn.active .mode-index { color: var(--cyan); }
+
+.panel {
+  grid-column: 1 / 2;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px 28px;
+}
+
+.panel-head h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.panel-head p {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+
+.legend {
+  grid-column: 2 / 3;
+  grid-row: 1 / 3;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 22px;
+  align-self: start;
+  height: fit-content;
+}
+
+.legend h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.legend h3:not(:first-child) { margin-top: 22px; }
+
+.legend ul { list-style: none; margin: 0; padding: 0; }
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 5px 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.swatch {
+  width: 12px; height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------- dropzone */
+
+.dropzone {
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.dropzone:hover, .dropzone.drag-over {
+  border-color: var(--cyan);
+  background: rgba(0,229,255,0.04);
+}
+
+.dropzone-icon {
+  font-size: 26px;
+  color: var(--cyan);
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.dropzone-inner p { margin: 4px 0; }
+.dropzone-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.file-chip {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+}
+
+.file-chip button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+}
+.file-chip button:hover { color: var(--danger); }
+
+.run-btn {
+  margin-top: 18px;
+  width: 100%;
+  padding: 13px;
+  background: var(--cyan);
+  color: #041014;
+  border: none;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: opacity .15s ease, transform .1s ease;
+}
+.run-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.run-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.run-btn.secondary {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.webcam-controls { display: flex; gap: 12px; }
+.webcam-controls .run-btn { margin-top: 0; }
+
+/* -------------------------------------------------------------- progress */
+
+.progress-block { margin-top: 22px; }
+
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.progress-track {
+  height: 6px;
+  background: var(--panel-raised);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  transition: width .25s ease;
+}
+
+/* ---------------------------------------------------------------- result */
+
+.result-block { margin-top: 26px; }
+
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.result-head h3 { margin: 0; font-size: 15px; }
+.result-fps {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--green);
+}
+
+#result-video {
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: #000;
+  display: block;
+}
+
+.download-btn {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--cyan);
+  text-decoration: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  transition: border-color .15s ease;
+}
+.download-btn:hover { border-color: var(--cyan); }
+
+/* --------------------------------------------------------------- webcam */
+
+.webcam-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.webcam-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.webcam-offline {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.footer {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+/* --------------------------------------------------------------- mobile */
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 24px 20px 40px;
+  }
+  .legend { grid-column: 1; grid-row: auto; }
+  .topbar { padding: 18px 20px; }
+}

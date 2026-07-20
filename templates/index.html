@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perception Console — Lane &amp; Object Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◎</span>
+    <div class="brand-text">
+      <span class="brand-title">PERCEPTION CONSOLE</span>
+      <span class="brand-sub">lane &amp; object detection · v1.0</span>
+    </div>
+  </div>
+  <div class="topbar-status">
+    <span class="dot" id="device-dot"></span>
+    <span id="device-label">checking device…</span>
+  </div>
+</header>
+
+<main class="layout">
+
+  <nav class="mode-select" role="tablist">
+    <button class="mode-btn active" data-mode="upload" role="tab" aria-selected="true">
+      <span class="mode-index">01</span>
+      <span>Upload Footage</span>
+    </button>
+    <button class="mode-btn" data-mode="webcam" role="tab" aria-selected="false">
+      <span class="mode-index">02</span>
+      <span>Live Camera</span>
+    </button>
+  </nav>
+
+  <!-- ===================== UPLOAD MODE ===================== -->
+  <section class="panel" id="panel-upload">
+    <div class="panel-head">
+      <h2>Upload a driving video</h2>
+      <p>Runs classical lane detection + YOLOv8 object detection on the full clip, then hands back an annotated file.</p>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="file-input" accept=".mp4,.avi,.mov,.mkv,.webm" hidden>
+      <div class="dropzone-inner">
+        <span class="dropzone-icon">⤒</span>
+        <p><strong>Drop a video</strong> or click to browse</p>
+        <p class="dropzone-hint">MP4, AVI, MOV, MKV, WEBM — up to 500MB</p>
+      </div>
+    </div>
+
+    <div class="file-chip" id="file-chip" hidden>
+      <span id="file-chip-name"></span>
+      <button id="file-chip-clear" aria-label="Remove file">✕</button>
+    </div>
+
+    <button class="run-btn" id="run-btn" disabled>Run Detection</button>
+
+    <div class="progress-block" id="progress-block" hidden>
+      <div class="progress-row">
+        <span id="progress-label">Processing frame-by-frame…</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div class="result-block" id="result-block" hidden>
+      <div class="result-head">
+        <h3>Processed output</h3>
+        <span class="result-fps" id="result-fps"></span>
+      </div>
+      <video id="result-video" controls></video>
+      <a class="download-btn" id="download-btn" download>Download processed video ↓</a>
+    </div>
+  </section>
+
+  <!-- ===================== WEBCAM MODE ===================== -->
+  <section class="panel" id="panel-webcam" hidden>
+    <div class="panel-head">
+      <h2>Live camera feed</h2>
+      <p>Streams your webcam through the same pipeline in real time. Target: 30+ FPS.</p>
+    </div>
+
+    <div class="webcam-frame">
+      <img id="webcam-img" alt="Live annotated webcam feed">
+      <div class="webcam-offline" id="webcam-offline">
+        <span class="dropzone-icon">⚠</span>
+        <p>No camera detected, or the stream hasn't started yet.</p>
+      </div>
+    </div>
+
+    <div class="webcam-controls">
+      <button class="run-btn" id="webcam-start-btn">Start Camera</button>
+      <button class="run-btn secondary" id="webcam-stop-btn" disabled>Stop Camera</button>
+    </div>
+  </section>
+
+  <aside class="legend">
+    <h3>Overlay key</h3>
+    <ul>
+      <li><span class="swatch" style="background:#00ffff"></span>Lane line</li>
+      <li><span class="swatch" style="background:#3cdc3c"></span>Car</li>
+      <li><span class="swatch" style="background:#0080ff"></span>Motorcycle</li>
+      <li><span class="swatch" style="background:#ffd700"></span>Person</li>
+      <li><span class="swatch" style="background:#dc50c8"></span>Bus</li>
+      <li><span class="swatch" style="background:#ff8000"></span>Truck</li>
+      <li><span class="swatch" style="background:#ff00ff"></span>Animal / Obstacle</li>
+      <li><span class="swatch" style="background:#ff0000"></span>Traffic light / stop sign</li>
+    </ul>
+    <h3>Notes</h3>
+    <p class="legend-note">Lane geometry is smoothed across frames (EMA) to reduce flicker. Object detector is YOLOv8n, filtered to driving-relevant COCO classes.</p>
+  </aside>
+
+</main>
+
+<footer class="footer">
+  <span>Flask · OpenCV · Ultralytics YOLOv8 · PyTorch</span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

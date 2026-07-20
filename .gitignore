@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Model weights (downloaded automatically by Ultralytics on first run)
+*.pt
+*.onnx
+*.engine
+
+# Runtime data — never commit user uploads or generated output
+uploads/*
+!uploads/.gitkeep
+output/*
+!output/.gitkeep
+
+# Environment / secrets
+.env
+*.log
+
+# OS / editor cruft
+.DS_Store
+.vscode/
+.idea/
+
+# Docker
+*.pid
