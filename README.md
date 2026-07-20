@@ -35,25 +35,29 @@ An end-to-end autonomous vehicle perception pipeline combining classical compute
 
 ```mermaid
 flowchart TD
-    A["Frame Source: Uploaded Video / Live Webcam"] --> B["Threaded Video Processor"]
-    B --> C["Resizing Engine: 640px Standardized Width"]
-    C --> D1["Classical CV Lane Pipeline"]
-    C --> D2["YOLOv8 Deep Learning Object Pipeline"]
+    A["Input: Video File / Live Webcam"] --> B["Threaded Frame Capture"]
+    B --> C["Frame Resizing (640px)"]
     
-    subgraph Lane_Detection ["Lane Detection"]
-        E1["Grayscale & Gaussian Blur"] --> E2["Canny Edge Extractor"]
-        E2 --> E3["Polygonal Region of Interest Mask"]
-        E3 --> E4["Hough Line Transform & Polynomial Fit"]
-    end
-    
-    subgraph Object_Detection ["Object Detection"]
-        F1["Tensor Transformation FP16/FP32"] --> F2["YOLOv8 Engine Inference"]
-        F2 --> F3["NMS & Relevant COCO Filter"]
+    C --> L1
+    C --> O1
+
+    subgraph Lane_Detection ["1. Lane Detection Subsystem"]
+        direction TB
+        L1["Grayscale & Gaussian Blur"] --> L2["Canny Edge Detection"]
+        L2 --> L3["Polygonal ROI Masking"]
+        L3 --> L4["Hough Line Transform & Polyfit"]
     end
 
-    D1 --> G["Frame Synthesizer & HUD Renderer"]
-    D2 --> G
-    G --> H["Flask Web HUD / MJPEG Stream Engine"]
+    subgraph Object_Detection ["2. Object Detection Subsystem"]
+        direction TB
+        O1["FP16/FP32 Tensor Preprocessing"] --> O2["YOLOv8 Neural Network"]
+        O2 --> O3["Non-Maximum Suppression (NMS)"]
+    end
+
+    L4 --> M["Frame Synthesizer & Overlay Engine"]
+    O3 --> M
+
+    M --> N["Flask Web UI / MJPEG Live Stream"]
 ```
 
 ---
