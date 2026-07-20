@@ -1,10 +1,10 @@
-# 🚗 Autonomous Driving — Real-Time Perception System
+# Autonomous Driving — Real-Time Perception System
 
 Real-time lane line marking detection and YOLOv8 object perception for autonomous driving.
 
 An end-to-end autonomous vehicle perception pipeline combining classical computer vision (Canny edge detection & Hough line transforms) with deep learning object detection (**YOLOv8**). Served through a high-performance Flask web application with live webcam streaming and asynchronous background video processing.
 
-[![Source Code](https://img.shields.io/badge/💻%20Source%20Code-github.com%2Ftarun05--design%2FLane--Object--Detection-46E3B7?style=for-the-badge&logo=github&logoColor=black)](https://github.com/tarun05-design/Lane-Object-Detection)
+[![Source Code](https://img.shields.io/badge/%20Source%20Code-github.com%2Ftarun05--design%2FLane--Object--Detection-46E3B7?style=for-the-badge&logo=github&logoColor=black)](https://github.com/tarun05-design/Lane-Object-Detection)
 
 ![python](https://img.shields.io/badge/python-3.10+-blue?style=flat&logo=python) ![pytorch](https://img.shields.io/badge/pytorch-2.3+-red?style=flat&logo=pytorch) ![yolov8](https://img.shields.io/badge/model-yolov8-cyan?style=flat) ![opencv](https://img.shields.io/badge/cv-opencv-purple?style=flat&logo=opencv) ![docker](https://img.shields.io/badge/docker-containerized-blue?style=flat&logo=docker) ![license](https://img.shields.io/badge/license-MIT-green?style=flat)
 
