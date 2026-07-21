@@ -57,8 +57,8 @@ class LaneDetector:
         upper_yellow = np.array([35, 255, 255], dtype=np.uint8)
         mask_yellow = cv2.inRange(hls, lower_yellow, upper_yellow)
 
-        # White lane markings: L >= 180
-        lower_white = np.array([0, 180, 0], dtype=np.uint8)
+        # White lane markings: L >= 130 (more permissive for asphalt/daylight)
+        lower_white = np.array([0, 130, 0], dtype=np.uint8)
         upper_white = np.array([255, 255, 255], dtype=np.uint8)
         mask_white = cv2.inRange(hls, lower_white, upper_white)
 
@@ -83,15 +83,16 @@ class LaneDetector:
         # Mask out bounding boxes of detected external vehicles/obstacles
         if obstacle_boxes:
             for x1, y1, x2, y2 in obstacle_boxes:
-                # Ignore ego-vehicle bonnet detections (large box at bottom of screen)
                 box_w = x2 - x1
-                if y2 > int(h * 0.82) and box_w > int(w * 0.50):
+                # Ignore ego-vehicle bonnet detections
+                if y2 > int(h * 0.80) and box_w > int(w * 0.35):
                     continue
 
                 margin = 5
                 bx1, by1 = max(0, x1 - margin), max(0, y1 - margin)
-                bx2, by2 = min(w, x2 + margin), min(h, y2 + margin)
-                mask[by1:by2, bx1:bx2] = 0
+                bx2, by2 = min(w, x2 + margin), min(int(h * 0.80), y2 + margin)
+                if by2 > by1 and bx2 > bx1:
+                    mask[by1:by2, bx1:bx2] = 0
 
         return cv2.bitwise_and(edges, mask), vertices
 
@@ -132,8 +133,8 @@ class LaneDetector:
         validation to prevent cross-over 'X' lines."""
         h, w = frame_shape[:2]
         left_fits, right_fits = [], []
-        y1 = int(h * 0.85)
-        y2 = int(h * 0.60)
+        y1 = int(h * 0.95)
+        y2 = int(h * 0.55)
 
         if lines is not None:
             pts = lines.reshape(-1, 4)
@@ -143,18 +144,18 @@ class LaneDetector:
                 slope = (ly2 - ly1) / (lx2 - lx1)
                 intercept = ly1 - slope * lx1
 
-                # Ignore near-horizontal or extreme vertical noise
-                if abs(slope) < 0.4 or abs(slope) > 3.0:
+                # Ignore near-horizontal noise, allow steep vertical slopes up to 10.0
+                if abs(slope) < 0.3 or abs(slope) > 10.0:
                     continue
 
                 # Calculate bottom x-intercept at y1 (bottom of road ROI)
                 x_bottom = (y1 - intercept) / slope
 
                 # Strict Left Lane Validation: slope MUST be negative AND bottom intercept MUST be on left half of vehicle
-                if slope < -0.4 and x_bottom < w * 0.48:
+                if slope < -0.3 and x_bottom < w * 0.50:
                     left_fits.append((slope, intercept))
                 # Strict Right Lane Validation: slope MUST be positive AND bottom intercept MUST be on right half of vehicle
-                elif slope > 0.4 and x_bottom > w * 0.52:
+                elif slope > 0.3 and x_bottom > w * 0.50:
                     right_fits.append((slope, intercept))
 
         left_fits = self._filter_outliers(left_fits)

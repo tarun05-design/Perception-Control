@@ -86,10 +86,10 @@ class Config:
     # covering the road ahead of the camera. Tuned for a dash-cam-style
     # forward-facing view. Adjust per camera mounting position.
     ROI_VERTICES_RATIO = [
-        (0.15, 0.85),
-        (0.44, 0.60),
-        (0.56, 0.60),
-        (0.85, 0.85),
+        (0.08, 0.95),
+        (0.42, 0.55),
+        (0.58, 0.55),
+        (0.92, 0.95),
     ]
 
     # Smooth lane lines across frames (exponential moving average) so the

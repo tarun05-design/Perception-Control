@@ -122,10 +122,22 @@ class ObjectDetector:
         if boxes is None:
             return detections
 
+        h, w = frame.shape[:2]
         for box in boxes:
             cls_id = int(box.cls[0])
             conf = float(box.conf[0])
             x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
+
+            # Filter out ego-vehicle hood detections (vehicle boxes spanning the bottom region of the frame)
+            if cls_id in {2, 5, 7}:
+                box_w = x2 - x1
+                if (
+                    (y2 >= int(h * 0.70) and y1 >= int(h * 0.45) and box_w >= int(w * 0.25))
+                    or (y1 >= int(h * 0.50) and box_w >= int(w * 0.25))
+                    or (y2 >= int(h * 0.75) and box_w >= int(w * 0.30))
+                ):
+                    continue
+
             detections.append(
                 {
                     "box": (x1, y1, x2, y2),
